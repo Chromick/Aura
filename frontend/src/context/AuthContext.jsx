@@ -28,8 +28,10 @@ export const AuthProvider = ({ children }) => {
 
       setUser(userData);
       toast.success('Bem-vindo de volta!');
+      return true;
     } catch (error) {
       toast.error(error.response?.data?.error || 'Erro ao realizar login');
+      return false;
     }
   };
 

@@ -1,0 +1,476 @@
+================================================================================
+                    PROJETO AURA - DOCUMENTACAO COMPLETA
+================================================================================
+Repositorio: https://github.com/Chromick/Aura.git
+Data da avaliacao: 21/06/2026
+Objetivo deste arquivo: servir como contexto para outras IAs continuarem o
+desenvolvimento, corrigir pendencias ou preparar a entrega da atividade.
+
+================================================================================
+1. O QUE E O PROJETO
+================================================================================
+
+AURA e um sistema de catalogo de luxo composto por:
+
+  - BACKEND (API REST): Node.js + Express 5, autenticacao JWT, Swagger
+  - FRONTEND (interface web): React 19 + Vite + Tailwind CSS + React Router
+  - BANCO DE DADOS HIBRIDO:
+      * PostgreSQL (via Prisma): usuarios e autenticacao
+      * MongoDB (via Mongoose): itens do catalogo (carros, motos, marcas de roupa)
+  - INFRAESTRUTURA: Docker + Docker Compose (4 containers)
+
+O tema visual do frontend e "luxury portal" (tons escuros slate + dourado).
+
+================================================================================
+2. CONTEXTO DA ATIVIDADE (REQUISITOS DA PROVA)
+================================================================================
+
+A entrega deve ser uma aplicacao frontend React + Tailwind que consuma o backend
+ja existente, com:
+
+  OBRIGATORIO:
+  - React, Tailwind CSS, Docker, Docker Compose
+  - Login integrado com JWT
+  - Rotas protegidas e controle de acesso
+  - Navegacao entre telas
+  - CRUD de usuarios (conforme permissoes do backend)
+  - CRUD de itens (conforme permissoes do backend)
+  - Mensagens de sucesso/erro
+  - Interface responsiva (desktop + mobile)
+  - Comunicacao via variaveis de ambiente
+  - Dockerfile do frontend + docker-compose com frontend e backend
+  - .env ou .env.example
+  - Documentacao de como subir com Docker
+  - Codigo no GitHub
+  - Fluxo principal NAO pode depender de npm start / npm run dev manual
+
+  CRITERIOS DE AVALIACAO:
+  - Uso correto de React e Tailwind
+  - Qualidade da integracao com backend
+  - Rotas protegidas funcionando
+  - Organizacao do codigo e UI
+  - Responsividade
+  - Funcionamento via Docker
+  - Clareza da documentacao
+
+================================================================================
+3. ESTRUTURA DE PASTAS
+================================================================================
+
+Aura/
+├── docker-compose.yml          # Orquestra app, postgres, mongodb, frontend
+├── Dockerfile                  # Backend (Node 20)
+├── package.json                # Dependencias da API
+├── prisma/
+│   └── schema.prisma           # Model User (PostgreSQL)
+├── seed.js                     # Cria usuario admin inicial
+├── src/                        # BACKEND
+│   ├── app.js                  # Express app, rotas, middlewares
+│   ├── server.js               # Inicia servidor + conecta MongoDB
+│   ├── config/
+│   │   ├── db.js               # Conexao MongoDB
+│   │   └── swagger.js          # Config Swagger/OpenAPI
+│   ├── controllers/            # Logica de auth, users, cars, motos, roupas
+│   ├── middlewares/
+│   │   └── auth.js             # verifyToken + requireAdmin
+│   ├── models/                 # Schemas Mongoose (Car, Motorcycle, ClothingBrand)
+│   └── routes/                 # Rotas Express
+├── tests/
+│   └── app.test.js             # Testes basicos com Jest + Supertest
+└── frontend/                   # FRONTEND
+    ├── Dockerfile              # Multi-stage: build Vite + Nginx
+    ├── nginx.conf              # SPA fallback (try_files -> index.html)
+    ├── package.json
+    ├── tailwind.config.js      # Cores customizadas (luxury-dark, luxury-gold...)
+    ├── postcss.config.js
+    ├── vite.config.js
+    └── src/
+        ├── App.jsx             # Rotas principais
+        ├── main.jsx
+        ├── index.css           # ATENCAO: falta import do Tailwind aqui
+        ├── context/
+        │   └── AuthContext.jsx # Login, logout, persistencia JWT
+        ├── routes/
+        │   └── ProtectedRoute.jsx
+        ├── services/
+        │   └── api.js          # Axios + interceptor JWT
+        └── pages/
+            ├── Login.jsx       # Tela de login
+            ├── Dashboard.jsx   # Menu de modulos
+            └── Cars.jsx        # CRUD parcial de carros
+
+================================================================================
+4. BACKEND - DETALHES TECNICOS
+================================================================================
+
+TECNOLOGIAS:
+  - express ^5.2.1
+  - jsonwebtoken, bcryptjs
+  - @prisma/client (PostgreSQL)
+  - mongoose (MongoDB)
+  - zod, helmet, cors, express-rate-limit
+  - swagger-jsdoc + swagger-ui-express
+
+PORTA: 3000 (container "app", mapeada para localhost:3000)
+
+VARIAVEIS DE AMBIENTE (definidas no docker-compose.yml):
+  - NODE_ENV=development
+  - PORT=3000
+  - DATABASE_URL=postgresql://aura_user:aura_pass@postgres:5432/aura_db?schema=public
+  - MONGODB_URI=mongodb://root:rootpass@mongodb:27017/aura_catalog?authSource=admin
+  - JWT_SECRET=supersecret_aura_key_123
+
+AUTENTICACAO:
+  - POST /auth/register  -> cria usuario (name, email, password, role opcional)
+  - POST /auth/login     -> retorna { token, user: { id, name, role } }
+  - Token JWT expira em 1 dia
+  - Header: Authorization: Bearer <token>
+  - Middleware verifyToken: exige token valido
+  - Middleware requireAdmin: exige role === "admin"
+
+ROLES:
+  - "user"  -> pode listar itens do catalogo
+  - "admin" -> pode criar, editar e remover itens + gerenciar usuarios
+
+ROTAS DA API:
+
+  Auth (publicas):
+    POST /auth/register
+    POST /auth/login
+
+  Health (publica):
+    GET /health
+
+  Swagger (publica):
+    GET /api-docs
+
+  Users (admin only, JWT):
+    GET    /users
+    GET    /users/:id
+    PUT    /users/:id
+    DELETE /users/:id
+    (NAO existe POST /users - criacao via /auth/register)
+
+  Cars (JWT, escrita admin):
+    GET    /cars
+    GET    /cars/:id
+    POST   /cars          (admin)
+    PUT    /cars/:id      (admin)
+    DELETE /cars/:id      (admin)
+
+  Motorcycles (JWT, escrita admin):
+    GET    /motorcycles
+    GET    /motorcycles/:id
+    POST   /motorcycles   (admin)
+    PUT    /motorcycles/:id (admin)
+    DELETE /motorcycles/:id (admin)
+
+  Clothing Brands (JWT, escrita admin):
+    GET    /clothing-brands
+    GET    /clothing-brands/:id
+    POST   /clothing-brands (admin)
+    PUT    /clothing-brands/:id (admin)
+    DELETE /clothing-brands/:id (admin)
+
+MODELOS DE DADOS:
+
+  User (PostgreSQL/Prisma):
+    id, name, email, password (hash), role ("user"|"admin"), createdAt, updatedAt
+
+  Car (MongoDB):
+    model, brand, year, price, isArmored (boolean)
+
+  Motorcycle (MongoDB):
+    model, brand, engineCapacity (cilindradas), price
+
+  ClothingBrand (MongoDB):
+    name, countryOfOrigin, style, headDesigner (opcional)
+
+USUARIO ADMIN PADRAO (seed.js):
+  Email: admin@aura.com
+  Senha: admin123
+  Role: admin
+
+OBSERVACAO IMPORTANTE:
+  - Nao existem migrations Prisma na pasta prisma/migrations
+  - Antes de usar a API, e necessario rodar algo como:
+      npx prisma db push
+      node seed.js
+  - Isso NAO esta automatizado no docker-compose atual
+
+================================================================================
+5. FRONTEND - DETALHES TECNICOS
+================================================================================
+
+TECNOLOGIAS:
+  - React 19 + React DOM
+  - Vite 8 (build tool)
+  - Tailwind CSS 3.4 (instalado, mas ver problema abaixo)
+  - React Router DOM 7
+  - Axios (HTTP client)
+  - react-hot-toast (notificacoes)
+  - lucide-react (icones)
+
+PORTA: 8080 no host -> 80 no container Nginx (servico "frontend")
+
+VARIAVEL DE AMBIENTE:
+  - VITE_API_URL (usada em frontend/src/services/api.js)
+  - Fallback: http://localhost:3000
+  - NAO existe arquivo .env ou .env.example no repositorio
+  - O Dockerfile do frontend NAO passa VITE_API_URL no build (usa fallback)
+
+ESTRUTURA DE ROTAS (React Router):
+
+  /login       -> Login.jsx (publica; redireciona se ja logado)
+  /dashboard   -> Dashboard.jsx (protegida)
+  /cars        -> Cars.jsx (protegida)
+  *            -> redireciona para /login
+
+ROTAS REFERENCIADAS NO DASHBOARD MAS NAO IMPLEMENTADAS NO App.jsx:
+  /motorcycles -> pagina NAO existe
+  /clothing    -> pagina NAO existe
+  /users       -> pagina NAO existe
+
+AUTENTICACAO NO FRONTEND:
+  - AuthContext armazena user e signed
+  - localStorage: @Aura:token e @Aura:user
+  - api.js injeta Bearer token via interceptor Axios
+  - ProtectedRoute bloqueia acesso sem login
+  - ProtectedRoute aceita prop requireAdmin (nao usada nas rotas atuais)
+
+PAGINAS IMPLEMENTADAS:
+
+  Login.jsx:
+    - Formulario email/senha
+    - Chama signIn do AuthContext
+    - Design responsivo com Tailwind (classes luxury-*)
+
+  Dashboard.jsx:
+    - Cards de navegacao: Carros, Motos, Roupas, Usuarios (admin)
+    - Botao logout
+    - Grid responsivo (1 col mobile, 2 md, 4 lg)
+
+  Cars.jsx:
+    - LISTAR: GET /cars (todos autenticados)
+    - CRIAR: POST /cars (formulario visivel so para admin)
+    - REMOVER: DELETE /cars/:id (botao so para admin)
+    - EDITAR: NAO implementado (backend tem PUT /cars/:id)
+
+================================================================================
+6. DOCKER E COMO SUBIR O PROJETO
+================================================================================
+
+SERVICOS NO docker-compose.yml:
+
+  app (aura_api):
+    - Build: ./Dockerfile (raiz)
+    - Porta: 3000:3000
+    - Comando: npm run dev (nodemon)
+    - Depende de: postgres, mongodb
+    - Volume montado (hot reload em dev)
+
+  postgres (aura_postgres):
+    - Imagem: postgres:15-alpine
+    - Porta: 5432:5432
+    - User: aura_user / Pass: aura_pass / DB: aura_db
+
+  mongodb (aura_mongodb):
+    - Imagem: mongo:6
+    - Porta: 27017:27017
+    - User: root / Pass: rootpass
+
+  frontend (aura_frontend):
+    - Build: ./frontend/Dockerfile
+    - Porta: 8080:80 (Nginx servindo build estatico)
+    - Depende de: app
+
+COMANDO PARA SUBIR TUDO:
+
+  docker compose up --build
+
+URLS APOS SUBIR:
+  - Frontend:  http://localhost:8080
+  - API:       http://localhost:3000
+  - Swagger:   http://localhost:3000/api-docs
+  - Health:    http://localhost:3000/health
+
+COMUNICACAO FRONTEND -> BACKEND:
+  O browser do usuario faz requisicoes para localhost:3000 (nao para o nome
+  do container Docker). Isso funciona porque a API esta exposta na porta 3000
+  do host. O frontend Nginx apenas serve arquivos estaticos; nao faz proxy da API.
+
+SETUP MANUAL NECESSARIO (nao automatizado):
+  1. docker compose up --build
+  2. Em outro terminal, dentro do container da API:
+       docker exec -it aura_api npx prisma db push
+       docker exec -it aura_api node seed.js
+  3. Acessar http://localhost:8080 e logar com admin@aura.com / admin123
+
+================================================================================
+7. AVALIACAO EM RELACAO AOS REQUISITOS DA ATIVIDADE
+================================================================================
+
+LEGENDA: [OK] atendido | [PARCIAL] incompleto | [FALTA] nao implementado
+
+REQUISITOS TECNOLOGICOS:
+  [OK]      React
+  [PARCIAL] Tailwind CSS (instalado e usado nas classes, mas index.css NAO tem
+            @tailwind base/components/utilities - estilos podem NAO funcionar)
+  [OK]      Docker (Dockerfile backend + frontend)
+  [OK]      Docker Compose (4 servicos integrados)
+
+FUNCIONALIDADES MINIMAS:
+  [OK]      Tela de login integrada com backend
+  [OK]      Armazenamento e uso do JWT (localStorage + interceptor)
+  [OK]      Controle de acesso (ProtectedRoute + checagem role no UI)
+  [PARCIAL] Navegacao entre telas (login, dashboard, cars OK; motos/roupas/users quebradas)
+  [FALTA]   CRUD completo de usuarios no frontend
+  [PARCIAL] CRUD de itens (so Cars parcial: falta editar; faltam Motos e Roupas)
+  [OK]      Mensagens sucesso/erro (react-hot-toast)
+  [PARCIAL] Responsividade (grid Tailwind presente, mas CSS do Vite template em
+            index.css limita #root a 1126px com bordas - pode atrapalhar layout)
+
+INTEGRACAO FRONTEND-BACKEND:
+  [PARCIAL] Variaveis de ambiente (codigo preparado, mas sem .env/.env.example)
+  [OK]      JWT enviado corretamente nas requisicoes autenticadas
+  [PARCIAL] Tratamento de erros (toast generico; login navega para dashboard
+            mesmo quando signIn falha - bug em Login.jsx)
+  [PARCIAL] Regras auth/autorizacao refletidas (Cars OK; resto ausente)
+
+DOCKER:
+  [OK]      Dockerfile frontend (multi-stage build + Nginx)
+  [OK]      docker-compose com frontend e backend
+  [OK]      Containers se comunicam (backend acessa postgres/mongodb por rede interna)
+  [FALTA]   Documentacao de execucao (nao ha README na raiz; frontend/README e template Vite)
+  [FALTA]   .env ou .env.example
+
+ENTREGAVEIS:
+  [OK]      Codigo frontend
+  [PARCIAL] Estrutura organizada (faltam paginas e possivelmente componentes reutilizaveis)
+  [PARCIAL] Integracao funcional (parcial)
+  [OK]      Dockerfile frontend
+  [OK]      docker-compose.yml
+  [FALTA]   .env / .env.example
+  [FALTA]   Documentacao curta de execucao
+  [OK]      GitHub (origin: Chromick/Aura)
+
+ESTIMATIVA GERAL: ~55-60% da atividade completa.
+Backend esta robusto; frontend e documentacao sao o gargalo principal.
+
+================================================================================
+8. PROBLEMAS E BUGS CONHECIDOS (PRIORIDADE PARA CORRIGIR)
+================================================================================
+
+CRITICO:
+  1. Tailwind nao importado em frontend/src/index.css
+     Solucao: adicionar no topo do index.css:
+       @tailwind base;
+       @tailwind components;
+       @tailwind utilities;
+     E remover ou simplificar estilos do template Vite que conflitam (#root 1126px).
+
+  2. Paginas faltando: Users.jsx, Motorcycles.jsx, ClothingBrands.jsx (ou similar)
+     + registrar rotas em App.jsx com ProtectedRoute requireAdmin onde aplicavel.
+
+  3. Sem .env.example e sem README de execucao na raiz.
+
+  4. Prisma db push + seed nao rodam automaticamente no Docker.
+
+IMPORTANTE:
+  5. Login.jsx: navigate('/dashboard') executa mesmo apos login falhar.
+     signIn deveria retornar boolean ou lancar erro; navegar so em sucesso.
+
+  6. Cars.jsx: falta funcionalidade de EDITAR (PUT /cars/:id).
+
+  7. Users: backend nao tem POST /users; criar usuario no frontend deve usar
+     POST /auth/register (admin only no backend? ATENCAO: register e PUBLICO
+     no backend - qualquer um pode registrar com role admin se enviar no body).
+     Verificar regra de negocio desejada.
+
+  8. VITE_API_URL no Dockerfile: passar ARG no build se API nao for localhost:3000.
+
+MENOR:
+  9. frontend/README.md ainda e template padrao do Vite.
+  10. App.css existe mas nao e importado (codigo morto do template).
+  11. ProtectedRoute tem requireAdmin mas nenhuma rota usa essa prop ainda.
+
+================================================================================
+9. SUGESTAO DE TRABALHO PARA OUTRA IA CONTINUAR
+================================================================================
+
+ORDEM RECOMENDADA:
+
+  PASSO 1 - Corrigir Tailwind
+    Editar frontend/src/index.css com diretivas @tailwind e limpar CSS conflitante.
+
+  PASSO 2 - Criar paginas faltantes
+    Copiar padrao de Cars.jsx para:
+      - frontend/src/pages/Motorcycles.jsx  (GET/POST/PUT/DELETE /motorcycles)
+      - frontend/src/pages/Clothing.jsx     (GET/POST/PUT/DELETE /clothing-brands)
+      - frontend/src/pages/Users.jsx        (GET/PUT/DELETE /users + criar via /auth/register)
+    Registrar rotas em App.jsx.
+
+  PASSO 3 - Completar CRUD em Cars
+    Adicionar modal ou formulario inline para editar (PUT).
+
+  PASSO 4 - Corrigir fluxo de login
+    AuthContext.signIn retornar true/false; Login so navega se sucesso.
+
+  PASSO 5 - Documentacao e env
+    Criar .env.example (backend e frontend) e README.md na raiz com:
+      docker compose up --build
+      comandos prisma/seed
+      credenciais admin
+      portas 8080 (front) e 3000 (api)
+
+  PASSO 6 - Automatizar setup no Docker (opcional mas recomendado)
+    Script entrypoint no backend: prisma db push && node seed.js && npm run dev
+
+  PASSO 7 - Testar fluxo completo
+    Login admin -> CRUD carros/motos/roupas -> gerenciar usuarios -> logout
+
+================================================================================
+10. REFERENCIA RAPIDA DE ARQUIVOS CHAVE
+================================================================================
+
+Backend:
+  src/app.js                  -> montagem das rotas
+  src/middlewares/auth.js     -> JWT + admin
+  src/controllers/authController.js -> login/register
+  docker-compose.yml          -> orquestracao
+  seed.js                     -> admin inicial
+
+Frontend:
+  frontend/src/App.jsx        -> rotas React
+  frontend/src/context/AuthContext.jsx -> estado de auth
+  frontend/src/services/api.js -> Axios + JWT
+  frontend/src/routes/ProtectedRoute.jsx -> guarda de rota
+  frontend/src/pages/Cars.jsx -> unica pagina CRUD existente
+  frontend/Dockerfile         -> build producao + Nginx
+
+================================================================================
+11. COMANDOS UTEIS
+================================================================================
+
+Subir projeto:
+  docker compose up --build
+
+Parar:
+  docker compose down
+
+Setup banco (manual):
+  docker exec -it aura_api npx prisma db push
+  docker exec -it aura_api node seed.js
+
+Testes backend:
+  npm test
+
+Build frontend local (fora do Docker):
+  cd frontend && npm install && npm run build
+
+Dev frontend local (fora do Docker, nao e fluxo principal da entrega):
+  cd frontend && npm run dev
+
+================================================================================
+FIM DO DOCUMENTO
+================================================================================

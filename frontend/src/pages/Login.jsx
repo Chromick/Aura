@@ -14,8 +14,10 @@ export default function Login() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    await signIn({ email, password });
-    navigate('/dashboard');
+    const success = await signIn({ email, password });
+    if (success) {
+      navigate('/dashboard');
+    }
   };
 
   return (
