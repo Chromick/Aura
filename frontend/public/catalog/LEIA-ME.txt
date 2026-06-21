@@ -1,0 +1,79 @@
+================================================================================
+  AURA — COMO COLOCAR AS IMAGENS DO CATÁLOGO
+================================================================================
+
+Pasta base (coloque suas fotos aqui):
+
+  frontend/public/catalog/
+
+Subpastas:
+  cars/         → 10 fotos de carros
+  motorcycles/  → 10 fotos de motos
+  apparel/      → 10 fotos de moda / peças de luxo
+
+Formato aceito: .jpg ou .jpeg (recomendado)
+Tamanho sugerido: 800x533 px ou maior (proporção paisagem)
+
+IMPORTANTE: use EXATAMENTE estes nomes de arquivo (minúsculas, com hífen).
+
+================================================================================
+CARROS  →  frontend/public/catalog/cars/
+================================================================================
+
+  01-bugatti.png       Bugatti Chiron Super Sport 300+ "Édition Aura"
+  02-ferrari.png       Ferrari Daytona SP3
+  03-lamborghini.png   Lamborghini Countach LPI 800-4
+  04-mclaren.png       McLaren Speedtail
+  05-pagani.png        Pagani Huayra R
+  06-rolls-royce.png   Rolls-Royce Boat Tail
+  07-porsche.png       Porsche 911 GT3 RS Weissach
+  08-aston-martin.png  Aston Martin Valkyrie AMR Pro
+  09-mercedes-amg.png  Mercedes-AMG ONE
+  10-koenigsegg.png    Koenigsegg Jesko Absolut
+
+================================================================================
+MOTOS  →  frontend/public/catalog/motorcycles/
+================================================================================
+
+  01-ducati.png        Ducati Panigale V4 Lamborghini
+  02-bmw.png           BMW HP4 Race
+  03-mv-agusta.png     MV Agusta F4 Claudio
+  04-bimota.png        Bimota Tesi H2
+  05-norton.png        Norton V4SV Carbon
+  06-confederate.png   Confederate P120 Fighter
+  07-arch.png          Arch Motorcycle Method 143
+  08-honda.png         Honda RC213V-S
+  09-kawasaki.png      Kawasaki Ninja H2R Carbon
+  10-triumph.png       Triumph Rocket 3 GT Chrome
+
+================================================================================
+MODA  →  frontend/public/catalog/apparel/
+================================================================================
+
+  01-hermes.png           Hermès Birkin 25 Faubourg
+  02-louis-vuitton.png    Louis Vuitton x Nike Air Force 1
+  03-gucci.png            Gucci x North Face Vault
+  04-dior.png             Dior B23 Oblique High-Top
+  05-tom-ford.png         Tom Ford Velvet Tuxedo
+  06-brioni.png           Brioni "Aura" Cashmere Overcoat
+  07-kiton.png            Kiton SU Misura Suit
+  08-zegna.png            Zegna Oasi Cashmere Set
+  09-balenciaga.png       Balenciaga Hourglass Metal
+  10-ralph-lauren.png     Ralph Lauren Purple Label Cape
+
+================================================================================
+DEPOIS DE COLOCAR AS IMAGENS
+================================================================================
+
+1. Verificar se faltou alguma (opcional):
+     npm run check:catalog
+
+2. Subir o projeto:
+     docker compose up --build
+
+O seed do banco já aponta para esses caminhos. Não precisa alterar código
+se os nomes dos arquivos forem iguais aos listados acima.
+
+Se renomear um arquivo, avise para atualizar o seed.js.
+
+================================================================================

@@ -1,6 +1,11 @@
 import { useState, useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import { useNavigate, Navigate } from 'react-router-dom';
+import AuraLogo from '../components/AuraLogo';
+import { KeyRound } from 'lucide-react';
+
+const DEMO_EMAIL = 'admin@aura.com';
+const DEMO_PASSWORD = 'admin123';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -20,42 +25,70 @@ export default function Login() {
     }
   };
 
+  const fillDemoCredentials = () => {
+    setEmail(DEMO_EMAIL);
+    setPassword(DEMO_PASSWORD);
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-luxury-dark text-luxury-light">
-      <div className="w-full max-w-md p-8 bg-slate-900 rounded-xl shadow-2xl border border-luxury-gold/20">
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-light tracking-widest text-luxury-gold mb-2">AURA</h1>
-          <p className="text-sm text-gray-400">Luxury Catalog Portal</p>
+    <div className="flex min-h-screen items-center justify-center px-4 py-12">
+      <div className="w-full max-w-md aura-panel p-8 sm:p-10">
+        <div className="mb-8">
+          <AuraLogo size="lg" showTagline className="mx-auto" />
+          <p className="text-center text-sm text-aura-muted mt-6 leading-relaxed">
+            Acesso exclusivo ao catálogo de edições limitadas que poucos possuem.
+          </p>
         </div>
-        
-        <form onSubmit={handleSubmit} className="space-y-6">
+
+        <div className="mb-6 p-4 rounded-xl border border-aura-gold/25 bg-aura-gold/5">
+          <div className="flex items-center gap-2 text-aura-gold mb-3">
+            <KeyRound size={16} />
+            <span className="text-[10px] tracking-[0.25em] uppercase font-semibold">
+              Acesso para avaliação
+            </span>
+          </div>
+          <p className="text-sm text-aura-light mb-1">
+            <span className="text-aura-muted">E-mail:</span>{' '}
+            <strong className="text-aura-gold-light">{DEMO_EMAIL}</strong>
+          </p>
+          <p className="text-sm text-aura-light mb-4">
+            <span className="text-aura-muted">Senha:</span>{' '}
+            <strong className="text-aura-gold-light">{DEMO_PASSWORD}</strong>
+          </p>
+          <button
+            type="button"
+            onClick={fillDemoCredentials}
+            className="w-full py-2.5 rounded-lg border border-aura-gold/30 text-aura-gold text-xs tracking-[0.2em] uppercase hover:bg-aura-gold/10 transition-colors"
+          >
+            Preencher credenciais automaticamente
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="block text-sm font-medium text-gray-300 mb-1">E-mail</label>
-            <input 
-              type="email" 
+            <label className="block text-[10px] tracking-[0.25em] uppercase text-aura-muted mb-2">E-mail</label>
+            <input
+              type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg focus:outline-none focus:border-luxury-gold focus:ring-1 focus:ring-luxury-gold transition-colors"
-              placeholder="admin@aura.com"
-              required 
+              className="aura-input"
+              placeholder={DEMO_EMAIL}
+              required
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-300 mb-1">Senha</label>
-            <input 
-              type="password" 
+            <label className="block text-[10px] tracking-[0.25em] uppercase text-aura-muted mb-2">Senha</label>
+            <input
+              type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg focus:outline-none focus:border-luxury-gold focus:ring-1 focus:ring-luxury-gold transition-colors"
+              className="aura-input"
               placeholder="••••••••"
-              required 
+              required
             />
           </div>
-          <button 
-            type="submit"
-            className="w-full py-3 bg-luxury-gold text-luxury-dark font-semibold rounded-lg hover:bg-yellow-500 transition-colors"
-          >
-            ENTRAR
+          <button type="submit" className="aura-btn w-full mt-2 uppercase tracking-[0.2em] text-sm">
+            Entrar no catálogo
           </button>
         </form>
       </div>

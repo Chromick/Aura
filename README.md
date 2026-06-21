@@ -1,6 +1,6 @@
 # Aura — Luxury Catalog Portal
 
-Aplicação full stack com API REST (Node.js) e frontend React + Tailwind CSS, orquestrada via Docker Compose.
+Catálogo exclusivo para compra de carros, motos e moda de luxo, com frontend React + Tailwind e API Node.js, executado via Docker Compose.
 
 ## Requisitos
 
@@ -15,7 +15,10 @@ Na raiz do projeto:
 docker compose up --build
 ```
 
-Aguarde os containers iniciarem. O backend executa automaticamente `prisma db push` e o seed do usuário admin.
+O backend configura o banco e popula o catálogo com produtos de demonstração automaticamente.
+
+As imagens dos produtos ficam em `frontend/public/catalog/` (servidas localmente, sem depender de internet).
+Para regenerar as imagens: `npm run download:catalog`
 
 ### URLs
 
@@ -24,38 +27,32 @@ Aguarde os containers iniciarem. O backend executa automaticamente `prisma db pu
 | Frontend  | http://localhost:8080            |
 | API       | http://localhost:3000            |
 | Swagger   | http://localhost:3000/api-docs   |
-| Health    | http://localhost:3000/health     |
 
 ### Credenciais padrão
 
 - **E-mail:** `admin@aura.com`
 - **Senha:** `admin123`
-- **Perfil:** administrador
+
+## Experiência do usuário
+
+1. Faça login no portal AURA
+2. Explore **Carros**, **Motos** ou **Moda**
+3. Clique em **Comprar** para adicionar ao carrinho
+4. Acesse o **Carrinho** e clique em **Finalizar compra**
+
+O catálogo é voltado para **compra**, não para cadastro de produtos pelo cliente.
 
 ## Arquitetura
 
-- **Backend (`app`):** Express + JWT + Prisma (PostgreSQL) + Mongoose (MongoDB)
-- **Frontend (`frontend`):** React + Vite + Tailwind, servido por Nginx na porta 8080
+- **Backend:** Express + JWT + Prisma (PostgreSQL) + Mongoose (MongoDB)
+- **Frontend:** React + Vite + Tailwind, servido por Nginx na porta 8080
 - **PostgreSQL:** usuários e autenticação
-- **MongoDB:** catálogo (carros, motos, marcas de roupa)
+- **MongoDB:** produtos do catálogo (carros, motos, coleções de moda)
 
-## Comunicação frontend → API
+## Variáveis de ambiente
 
-O browser acessa a API em `http://localhost:3000`. A URL é configurada pela variável `VITE_API_URL` no build do frontend.
-
-Arquivos de exemplo:
-
-- `.env.example` — variáveis do backend
-- `frontend/.env.example` — variável `VITE_API_URL`
-
-## Funcionalidades do frontend
-
-- Login com JWT e rotas protegidas
-- Dashboard com navegação entre módulos
-- CRUD de carros, motos e marcas de roupa (escrita restrita a admin)
-- CRUD de usuários (somente admin)
-- Mensagens de sucesso/erro via toast
-- Layout responsivo (mobile e desktop)
+- `.env.example` — backend
+- `frontend/.env.example` — `VITE_API_URL` (padrão: `http://localhost:3000`)
 
 ## Parar os containers
 
@@ -63,8 +60,9 @@ Arquivos de exemplo:
 docker compose down
 ```
 
-## Testes da API
+Para repopular o catálogo do zero (incluindo moda com preços):
 
 ```bash
-npm test
+docker compose down -v
+docker compose up --build
 ```

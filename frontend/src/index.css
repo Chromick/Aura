@@ -1,12 +1,56 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Montserrat:wght@300;400;500;600&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-body {
-  margin: 0;
-  min-height: 100vh;
+@layer base {
+  body {
+    @apply m-0 min-h-screen bg-aura-black text-aura-light font-sans antialiased;
+    background-image:
+      linear-gradient(rgba(5, 5, 5, 0.92), rgba(5, 5, 5, 0.92)),
+      repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 3px,
+        rgba(255, 255, 255, 0.015) 3px,
+        rgba(255, 255, 255, 0.015) 6px
+      ),
+      repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 3px,
+        rgba(255, 255, 255, 0.01) 3px,
+        rgba(255, 255, 255, 0.01) 6px
+      );
+    background-color: #050505;
+  }
+
+  #root {
+    @apply min-h-screen;
+  }
 }
 
-#root {
-  min-height: 100vh;
+@layer components {
+  .aura-panel {
+    @apply bg-aura-carbon/90 border border-aura-gold/20 rounded-2xl backdrop-blur-sm shadow-gold;
+  }
+
+  .aura-gold-text {
+    @apply bg-gold-shine bg-clip-text text-transparent;
+  }
+
+  .aura-btn {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg font-semibold tracking-wide transition-all;
+    @apply bg-gold-shine text-aura-black hover:shadow-gold-lg hover:brightness-110;
+  }
+
+  .aura-input {
+    @apply w-full px-4 py-3 bg-aura-charcoal border border-aura-gold/20 rounded-lg text-aura-light;
+    @apply focus:outline-none focus:border-aura-gold focus:ring-1 focus:ring-aura-gold/40 transition-colors;
+  }
+
+  .aura-tagline {
+    @apply text-[10px] sm:text-xs tracking-[0.35em] uppercase text-aura-muted;
+  }
 }
